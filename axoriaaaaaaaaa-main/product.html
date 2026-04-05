@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Product Details - Axoria</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="header-left">
+            <h1>Axoria</h1>
+        </div>
+        <div class="header-center">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search products...">
+            </div>
+        </div>
+        <nav>
+            <a href="home.html">Home</a>
+            <a href="signup.html">Signup</a>
+            <a href="wishlist.html" class="wishlist-link">
+                <i class="fas fa-heart"></i>
+                <span class="wishlist-badge" id="wishlist-count">0</span>
+            </a>
+            <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+        </nav>
+    </header>
+
+    <div class="product-page-wrapper">
+        <a href="home.html" class="back-btn-standalone"><i class="fas fa-arrow-left"></i> Back</a>
+
+        <section class="product-container">
+            <!-- Left Column (Image) -->
+            <div class="product-left">
+                <img id="product-img" src="" alt="Product Image">
+            </div>
+
+            <!-- Right Column (Details) -->
+            <div class="product-right">
+                <h1 id="product-name">Product Name</h1>
+                <p class="product-brand">Visit the Axoria Store</p>
+
+                <div class="product-rating">
+                    <span style="color: #FFA41C;">★★★★☆</span> <span class="rating-count">4.1 (124)</span>
+                </div>
+
+                <hr>
+
+                <div class="product-price-section">
+                    <span class="discount-badge">Limited time deal</span><br>
+                    <div style="margin-top: 10px;">
+                        <span class="price-symbol">₹</span><span id="product-price" class="price-value">0</span>
+                    </div>
+                    <p class="inclusive-taxes">Inclusive of all taxes</p>
+                    <p style="font-size: 14px; margin-top: 5px;"><strong>EMI</strong> starts at ₹110. No Cost EMI
+                        available
+                    </p>
+                </div>
+
+                <hr>
+
+                <div class="product-offers">
+                    <h3 style="font-size: 16px; margin-bottom: 10px;">Offers</h3>
+                    <div class="offer-cards">
+                        <div class="offer-card-small">
+                            <b>Bank Offer</b>
+                            <p>Upto ₹500 discount on select Credit Cards</p>
+                        </div>
+                        <div class="offer-card-small">
+                            <b>No Cost EMI</b>
+                            <p>Upto ₹200 EMI interest savings on cards</p>
+                        </div>
+                        <div class="offer-card-small">
+                            <b>Cashback</b>
+                            <p>5% cashback as Amazon Pay Balance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h3 style="font-size: 16px; margin-top: 10px;">About this item</h3>
+                <ul id="product-description" class="product-bullets">
+                    <li>Premium quality material crafted for elegance and a modern lifestyle.</li>
+                    <li>Versatile design that perfectly conforms to everyday and occasional usage.</li>
+                    <li>Durable finish for long-lasting performance and sustained visual appeal.</li>
+                    <li>Care Instructions: Hand wash recommended for longevity.</li>
+                </ul>
+
+                <div class="action-buttons">
+                    <button class="add-to-cart-btn btn" onclick="addToCart()">Add to Cart</button>
+                    <button class="buy-now-btn btn">Buy Now</button>
+                    <button class="wishlist-btn"><i class="fas fa-heart"></i></button>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>Axoria</h3>
+                <p>Premium quality accessories crafted for elegance and modern lifestyle.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="home.html">Home</a>
+                <a href="login.html">Login</a>
+                <a href="cart.html">Cart</a>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Support</h4>
+                <a href="#">Contact Us</a>
+                <a href="#">Returns</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                   
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Axoria. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Extract parameters from URL
+        const params = new URLSearchParams(window.location.search);
+        const name = params.get("name") || "Exclusive Product";
+        const priceStr = params.get("price") || "₹999";
+        const image = params.get("image") || "images/default.jpg";
+
+        const priceNum = priceStr.replace(/[^0-9]/g, '');
+
+        document.getElementById("product-name").innerText = name;
+        document.getElementById("product-price").innerText = priceNum || "999";
+        document.getElementById("product-img").src = image;
+
+        let cartCount = parseInt(localStorage.getItem('cartCount')) || 0;
+        document.getElementById('cart-count').innerText = cartCount;
+
+        function addToCart() {
+            cartCount++;
+            document.getElementById('cart-count').innerText = cartCount;
+            localStorage.setItem('cartCount', cartCount);
+            alert("Added " + name + " to cart!");
+        }
+    </script>
+
+    <!-- Global Wishlist Logic -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            updateWishlistBadges();
+
+            // Attach wishlist events to buttons
+            const wishlistBtns = document.querySelectorAll(".wishlist-btn");
+            wishlistBtns.forEach(btn => {
+                btn.addEventListener("click", function (e) {
+                    e.stopPropagation(); // Prevent product card click navigation
+                    const card = this.closest(".product-card") || this.closest(".product-right");
+                    if (!card) return;
+
+                    const imgEl = card.querySelector("img") || document.getElementById("product-img");
+                    const nameEl = card.querySelector("h3") || document.getElementById("product-name");
+                    const priceEl = card.querySelector("p") || document.getElementById("product-price");
+
+                    const item = {
+                        name: nameEl ? nameEl.innerText : "Product",
+                        price: priceEl ? priceEl.innerText.replace(/[^0-9.]/g, '') : "0",
+                        image: imgEl ? imgEl.src : ""
+                    };
+
+                    toggleWishlist(item, this);
+                });
+            });
+        });
+
+        function toggleWishlist(item, btnElement) {
+            let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+            const existingIndex = wishlist.findIndex(w => w.name === item.name);
+
+            if (existingIndex > -1) {
+                wishlist.splice(existingIndex, 1);
+                btnElement.classList.remove("active");
+                btnElement.style.color = "#ccc";
+            } else {
+                wishlist.push(item);
+                btnElement.classList.add("active");
+                btnElement.style.color = "white";
+            }
+
+            localStorage.setItem("wishlist", JSON.stringify(wishlist));
+            updateWishlistBadges();
+        }
+
+        function updateWishlistBadges() {
+            let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+            const badges = document.querySelectorAll("#wishlist-count, .wishlist-badge");
+            badges.forEach(badge => {
+                badge.innerText = wishlist.length;
+            });
+
+            // Update button states on load
+            const wishlistBtns = document.querySelectorAll(".wishlist-btn");
+            wishlistBtns.forEach(btn => {
+                const card = btn.closest(".product-card") || btn.closest(".product-right");
+                if (!card) return;
+                const nameEl = card.querySelector("h3") || document.getElementById("product-name");
+                const name = nameEl ? nameEl.innerText : "";
+                const existingIndex = wishlist.findIndex(w => w.name === name);
+                if (existingIndex > -1) {
+                    btn.classList.add("active");
+                    btn.style.color = "white";
+                } else {
+                    btn.classList.remove("active");
+                    btn.style.color = "#ccc";
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>

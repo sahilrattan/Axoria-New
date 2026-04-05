@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Wishlist </title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header>
+    <div class="header-left">
+      <h1>Axoria</h1>
+    </div>
+    <div class="header-center">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="productSearch" placeholder="Search products..." onkeyup="searchWishlist()">
+      </div>
+    </div>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="signup.php">Signup</a>
+      <a href="wishlist.html" class="wishlist-link">
+        <i class="fas fa-heart"></i>
+        <span class="wishlist-badge" id="wishlist-count">0</span>
+      </a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <!-- Add FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <section class="products" id="wishlistItems" style="min-height: 60vh; padding-top: 40px;"></section>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+      let container = document.getElementById("wishlistItems");
+
+      if (wishlist.length === 0) {
+        container.innerHTML = "<div style='grid-column: 1 / -1; text-align: center; padding: 100px 20px;'><h2 style='font-size: 2rem; color: #555;'><i class='fas fa-heart-broken' style='font-size: 3rem; color: #ccc; display: block; margin-bottom: 20px;'></i>Your wishlist is empty</h2><p style='color: #888; margin-top: 10px; margin-bottom: 30px;'>Looks like you haven't added anything to your wishlist yet.</p><a href='home.html' style='background: black; color: white; padding: 12px 30px; text-decoration: none; border-radius: 30px; font-weight: bold; transition: 0.3s;'>Continue Shopping</a></div>";
+        // Remove class to prevent grid sizing issues on empty state
+        container.classList.remove('products');
+      } else {
+        renderItems(wishlist);
+      }
+
+      function renderItems(items) {
+        container.innerHTML = "";
+        items.forEach((item, index) => {
+          container.innerHTML += `
+            <div class="product-card">
+              <button onclick="removeItem(event, ${index})" style="position: absolute; top: 15px; right: 15px; background: white; color: black; border: none; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15); transition: 0.3s; z-index: 10;" onmouseover="this.style.background='red'; this.style.color='white';" onmouseout="this.style.background='white'; this.style.color='black';"><i class="fas fa-trash"></i></button>
+              <img src="${item.image}" alt="${item.name}">
+              <div class="product-info">
+                <h3>${item.name}</h3>
+                <p>₹${item.price}</p>
+                <button class="btn add-to-cart">Add to Cart</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      window.searchWishlist = function () {
+        const query = document.getElementById("productSearch").value.toLowerCase();
+        const filtered = wishlist.filter(item => item.name.toLowerCase().includes(query));
+        renderItems(filtered);
+      }
+
+      window.removeItem = function (event, index) {
+        event.stopPropagation(); // Prevent product click navigation
+        wishlist.splice(index, 1);
+        localStorage.setItem("wishlist", JSON.stringify(wishlist));
+        location.reload();
+      }
+
+    });
+  </script>
+
+  <div style="text-align: center; margin-bottom: 40px;">
+    <button onclick="goBack()" class="back-btn"
+      style="background: transparent; border: 2px solid black; color: black; padding: 10px 25px; border-radius: 30px; font-weight: bold; cursor: pointer; transition: 0.3s;"
+      onmouseover="this.style.background='black'; this.style.color='white';"
+      onmouseout="this.style.background='transparent'; this.style.color='black';">⬅ Continue Shopping</button>
+  </div>
+
+  <script>
+    function goBack() {
+      window.history.back();
+    }
+  </script>
+
+
+  <!-- Dynamic Product Navigation -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const cards = document.querySelectorAll(".product-card");
+      cards.forEach(card => {
+        // Remove existing onclick
+        card.removeAttribute("onclick");
+
+        card.addEventListener("click", function (e) {
+          // Do not navigate if add to cart button is clicked
+          if (e.target.tagName.toLowerCase() === 'button') {
+            return;
+          }
+
+          const imgEl = this.querySelector("img");
+          const nameEl = this.querySelector("h3");
+          const priceEl = this.querySelector("p");
+
+          const img = imgEl ? imgEl.src : "";
+          const name = nameEl ? nameEl.innerText : "Product Name";
+          const price = priceEl ? priceEl.innerText : "0";
+
+          window.location.href = `product.html?name=${encodeURIComponent(name)}&price=${encodeURIComponent(price)}&image=${encodeURIComponent(img)}`;
+        });
+      });
+    });
+  </script>
+
+</body>
+
+</html>
